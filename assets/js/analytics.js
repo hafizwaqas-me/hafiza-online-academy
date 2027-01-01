@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var GA_MEASUREMENT_ID = ""; /* <-- PASTE G-XXXXXXXXXX HERE */
+  var GA_MEASUREMENT_ID = "G-XVRWDKCFW5";
 
   /* Nothing loads until a real GA4 Measurement ID is pasted above. */
   if (!/^G-[A-Z0-9]+$/i.test(GA_MEASUREMENT_ID)) { return; }
