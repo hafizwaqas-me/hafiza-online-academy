@@ -31,7 +31,7 @@
   function niceRound(v) {
     if (v >= 10000) return Math.round(v / 500) * 500;
     if (v >= 1000) return Math.round(v / 100) * 100;
-    if (v >= 100) return Math.round(v / 10) * 10;
+    if (v >= 200) return Math.round(v / 10) * 10;
     return Math.round(v);
   }
 
