@@ -43,7 +43,9 @@
   try { saved = localStorage.getItem(LANG_KEY) || "en"; } catch (e) { /* storage unavailable */ }
   if (saved === "ur") { applyLang("ur"); }
 
-  /* Mailto forms: build a pre-filled email to the academy and open the user's mail app. */
+  /* Booking/contact forms. A static site cannot send email itself, so on
+     submit we prepare the message and let the visitor send it via Gmail,
+     their email app, or by copying the details. */
   function mailtoSubmit(formId, to, subjectPrefix) {
     var form = document.getElementById(formId);
     if (!form) { return; }
@@ -55,9 +57,42 @@
         if (!f.name || !f.value) { return; }
         lines.push(f.name + ": " + f.value);
       });
-      var subject = encodeURIComponent(subjectPrefix + " — Hafiza Online Academy");
-      var body = encodeURIComponent(lines.join("\n"));
-      window.location.href = "mailto:" + to + "?subject=" + subject + "&body=" + body;
+      var subjectText = subjectPrefix + " \u2014 Hafiza Online Academy";
+      var bodyText = lines.join("\n");
+      var subject = encodeURIComponent(subjectText);
+      var body = encodeURIComponent(bodyText);
+      var panel = form.querySelector(".send-options");
+      if (!panel) {
+        window.location.href = "mailto:" + to + "?subject=" + subject + "&body=" + body;
+        return;
+      }
+      var gmail = panel.querySelector("#send-gmail");
+      var mailapp = panel.querySelector("#send-mailapp");
+      var copyBtn = panel.querySelector("#copy-details");
+      var copyNote = panel.querySelector("#copy-note");
+      if (gmail) {
+        gmail.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+          encodeURIComponent(to) + "&su=" + subject + "&body=" + body;
+      }
+      if (mailapp) {
+        mailapp.href = "mailto:" + to + "?subject=" + subject + "&body=" + body;
+      }
+      if (copyBtn) {
+        copyBtn.onclick = function () {
+          var text = "To: " + to + "\nSubject: " + subjectText + "\n\n" + bodyText;
+          function done() { if (copyNote) { copyNote.hidden = false; } }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text; document.body.appendChild(ta);
+            ta.select(); try { document.execCommand("copy"); } catch (err) {}
+            document.body.removeChild(ta); done();
+          }
+        };
+      }
+      panel.hidden = false;
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }
 
