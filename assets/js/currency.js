@@ -126,11 +126,15 @@
       return;
     }
     detectCurrency().then(function (currency) {
-      if (!currency || currency === "USD") return;
+      if (!currency || currency === "USD") {
+        if (forced) { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
+        return;
+      }
       return fetchJSON("https://open.er-api.com/v6/latest/USD").then(function (d) {
         var rate = d && d.rates && d.rates[currency];
         if (!rate) return;
         apply(currency, rate);
+        if (forced) return; /* test override: never cache */
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify({
             currency: currency, rate: rate, at: Date.now()
